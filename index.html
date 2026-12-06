@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的智能投资研判台</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#182230;--muted:#718096;--line:#e8edf3;--blue:#2563eb;--green:#0f9d72;--red:#d9485f;--amber:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+header{background:#111c32;color:#fff;padding:20px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:#b9c5d8}.tag{border:1px solid #50617e;border-radius:20px;padding:6px 11px;font-size:12px;color:#dbe7ff}
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 82px)}aside{background:#fff;border-right:1px solid var(--line);padding:18px 12px}
+nav button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:12px 14px;border-radius:9px;color:#4b5a70;cursor:pointer;font-size:14px;margin:3px 0}
+nav button.active,nav button:hover{background:#edf3ff;color:#1d4ed8;font-weight:600}
+main{padding:26px;max-width:1500px;width:100%;margin:auto}.page{display:none}.page.active{display:block}
+.headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h2{font-size:22px;margin:0 0 5px}.sub{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:0 2px 8px #17255408}
+.metric small{color:var(--muted)}.metric strong{display:block;font-size:24px;margin:8px 0 2px}.positive{color:var(--green)}.negative{color:var(--red)}
+.section{margin-top:16px}.section h3{margin:0 0 12px;font-size:16px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:12px;color:var(--muted);font-weight:600}td{font-size:13px}
+.tablewrap{overflow:auto}.btn{border:0;border-radius:8px;padding:9px 13px;background:var(--blue);color:#fff;cursor:pointer;font-weight:600}.btn.secondary{background:#edf2f8;color:#344256}.btn.danger{background:#fff0f1;color:var(--red)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.formrow{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.field{display:flex;flex-direction:column;gap:5px;min-width:130px}.field label{font-size:12px;color:var(--muted)}input,select{border:1px solid #dbe2ea;border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink);min-width:0}
+.notice{padding:12px 14px;background:#fff8e8;border:1px solid #f3dfb2;border-radius:10px;color:#805b16;margin:12px 0}
+.bluebox{padding:14px;border-radius:10px;background:#eef4ff;color:#244a8f}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#edf2f7;color:#526174;font-size:11px}
+.muted{color:var(--muted)}.empty{padding:28px;text-align:center;color:var(--muted)}
+footer{padding:18px 26px;color:#8a96a8;font-size:12px}
+@media(max-width:900px){.shell{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);padding:8px}nav{display:flex;overflow:auto}nav button{white-space:nowrap;width:auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:18px}}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.metric strong{font-size:20px}header{padding:16px}}
+</style></head>
+<body>
+<header><div><h1>我的智能投资研判台</h1><p>基金实盘记录 · 股票模拟盘 · 规则化研判</p></div><span class="tag">本地原型 V0.1 · 数据仅供演示</span></header>
+<div class="shell">
+<aside><nav id="nav">
+<button class="active" data-page="overview">总览仪表盘</button>
+<button data-page="funds">基金实盘</button>
+<button data-page="paper">股票模拟盘</button>
+<button data-page="scanner">AI选股研判</button>
+<button data-page="alerts">智能提醒</button>
+<button data-page="backtest">历史回测</button>
+<button data-page="learning">策略学习中心</button>
+<button data-page="settings">数据与设置</button>
+</nav></aside>
+<main>
+<section id="overview" class="page active">
+<div class="headrow"><div><h2>总览仪表盘</h2><p class="sub">把真实资金记录与虚拟股票交易分开管理。</p></div><span class="pill">本机浏览器保存</span></div>
+<div class="notice"><b>重要：</b>当前版本是可操作的本地原型。行情、选股评分和回测示例均为演示数据，不是实时行情，也不是投资建议。请勿据此下单。</div>
+<div class="grid">
+<div class="card metric"><small>基金持仓市值</small><strong id="fundValue">¥0.00</strong><span class="muted">按你录入的数据计算</span></div>
+<div class="card metric"><small>基金累计盈亏</small><strong id="fundPnl">¥0.00</strong><span class="muted">估算值</span></div>
+<div class="card metric"><small>模拟账户现金</small><strong id="paperCash">¥100,000.00</strong><span class="muted">虚拟资金，不是真实资产</span></div>
+<div class="card metric"><small>模拟持仓市值</small><strong id="paperValue">¥0.00</strong><span class="muted">按演示价格计算</span></div>
+</div>
+<div class="grid">
+<div class="card"><h3>基金管理</h3><p class="muted">录入基金代码、名称、份额、成本净值和当前净值，系统计算估算盈亏。</p><button class="btn" onclick="go('funds')">管理基金</button></div>
+<div class="card"><h3>股票模拟</h3><p class="muted">用虚拟资金练习买卖，记录交易逻辑与结果，不连接证券账户。</p><button class="btn" onclick="go('paper')">进入模拟盘</button></div>
+<div class="card"><h3>候选观察</h3><p class="muted">查看示例因子评分。真实自动扫描需要后续接入可靠行情与财务数据。</p><button class="btn" onclick="go('scanner')">查看研判</button></div>
+<div class="card"><h3>策略验证</h3><p class="muted">先明确规则，再验证历史表现；不能把示例回测当作真实绩效。</p><button class="btn" onclick="go('backtest')">查看回测</button></div>
+</div>
+<div class="card section"><h3>最近记录</h3><div id="recent" class="empty">暂时没有交易记录。</div></div>
+</section>
+
+<section id="funds" class="page">
+<div class="headrow"><div><h2>基金实盘管理</h2><p class="sub">这里只记录你真实持有的基金；不连接基金账户。</p></div></div>
+<div class="card">
+<h3>添加 / 更新基金持仓</h3>
+<div class="formrow">
+<div class="field"><label>基金代码</label><input id="fCode" placeholder="例如 000001"></div>
+<div class="field"><label>基金名称</label><input id="fName" placeholder="基金名称"></div>
+<div class="field"><label>持有份额</label><input id="fUnits" type="number" min="0" step="0.01" placeholder="份额"></div>
+<div class="field"><label>持仓成本净值</label><input id="fCost" type="number" min="0" step="0.0001" placeholder="成本"></div>
+<div class="field"><label>当前净值（手动录入）</label><input id="fNav" type="number" min="0" step="0.0001" placeholder="净值"></div>
+<button class="btn" onclick="addFund()">保存持仓</button>
+</div></div>
+<div class="card section"><h3>我的基金</h3><div class="tablewrap"><table><thead><tr><th>代码</th><th>名称</th><th>份额</th><th>成本净值</th><th>当前净值</th><th>市值</th><th>估算盈亏</th><th>操作</th></tr></thead><tbody id="fundRows"></tbody></table></div><div id="fundEmpty" class="empty">尚未录入基金。</div></div>
+<div class="notice">净值需要你手动填写。场外基金净值通常存在公布延迟；本原型不自动抓取基金净值，也不处理申购赎回确认、分红和手续费。</div>
+</section>
+
+<section id="paper" class="page">
+<div class="headrow"><div><h2>股票模拟盘</h2><p class="sub">虚拟账户。当前用你手动录入的价格模拟成交，不代表真实盘口。</p></div><span class="pill">初始虚拟资金 ¥100,000</span></div>
+<div class="card"><h3>模拟买入</h3><div class="formrow">
+<div class="field"><label>股票代码</label><input id="pCode" placeholder="例如 600000"></div>
+<div class="field"><label>股票名称</label><input id="pName" placeholder="名称"></div>
+<div class="field"><label>模拟成交价</label><input id="pPrice" type="number" min="0" step="0.01" placeholder="元"></div>
+<div class="field"><label>买入数量（A股通常100股整数倍）</label><input id="pQty" type="number" min="100" step="100" value="100"></div>
+<button class="btn" onclick="buyStock()">模拟买入</button></div></div>
+<div class="card section"><h3>持仓与估值</h3><div class="tablewrap"><table><thead><tr><th>代码</th><th>名称</th><th>持仓股数</th><th>成本价</th><th>最新估值价</th><th>市值</th><th>估算盈亏</th><th>操作</th></tr></thead><tbody id="paperRows"></tbody></table></div><div id="paperEmpty" class="empty">模拟盘暂无持仓。</div></div>
+<div class="card section"><h3>模拟交易记录</h3><div class="tablewrap"><table><thead><tr><th>时间</th><th>方向</th><th>股票</th><th>价格</th><th>数量</th><th>金额</th></tr></thead><tbody id="tradeRows"></tbody></table></div><div id="tradeEmpty" class="empty">暂无模拟交易。</div></div>
+<div class="notice">本版本未完整模拟交易所涨跌停、停牌、T+1可卖数量、佣金最低收费、印花税和滑点。模拟成交价由你输入，不能用于检验策略实盘可执行性。</div>
+</section>
+
+<section id="scanner" class="page">
+<div class="headrow"><div><h2>AI选股研判</h2><p class="sub">展示未来正式版本的研判结构；目前是静态演示样例，不会扫描实时A股。</p></div><span class="pill">演示样例</span></div>
+<div class="notice">四因子框架用于组织研究问题，不等于已验证的预测模型。没有真实、及时、可追溯的数据源时，不生成真实买卖信号。</div>
+<div class="card"><h3>示例候选观察池</h3><div class="tablewrap"><table><thead><tr><th>标的</th><th>宏观环境</th><th>市场情绪</th><th>资金行为</th><th>趋势结构</th><th>综合分</th><th>当前结论</th></tr></thead><tbody>
+<tr><td>示例A（非真实标的）</td><td>中性</td><td>偏积极</td><td>待验证</td><td>震荡</td><td>62/100</td><td><span class="pill">观察，不构成买入信号</span></td></tr>
+<tr><td>示例B（非真实标的）</td><td>偏谨慎</td><td>偏弱</td><td>待验证</td><td>下行</td><td>38/100</td><td><span class="pill">暂不纳入</span></td></tr>
+</tbody></table></div></div>
+<div class="grid"><div class="card"><h3>宏观因子</h3><p class="muted">利率、流动性、经济周期与政策环境。</p></div><div class="card"><h3>市场情绪</h3><p class="muted">宽度、成交额、波动率与风险偏好。</p></div><div class="card"><h3>资金行为</h3><p class="muted">成交结构、资金流指标及其数据口径。</p></div><div class="card"><h3>趋势与质量</h3><p class="muted">趋势、估值、盈利质量和公告风险。</p></div></div>
+</section>
+
+<section id="alerts" class="page">
+<div class="headrow"><div><h2>智能提醒</h2><p class="sub">先支持手动建立观察提醒；后续再连接定时行情服务。</p></div></div>
+<div class="card"><h3>添加提醒</h3><div class="formrow">
+<div class="field"><label>标的</label><input id="aSymbol" placeholder="基金代码 / 股票代码"></div>
+<div class="field"><label>提醒条件</label><select id="aType"><option>价格达到</option><option>回撤超过</option><option>观察复盘</option><option>风险事件检查</option></select></div>
+<div class="field"><label>阈值 / 备注</label><input id="aValue" placeholder="例如 10.50 或备注"></div>
+<button class="btn" onclick="addAlert()">添加提醒</button></div></div>
+<div class="card section"><h3>提醒清单</h3><div id="alertList" class="empty">还没有提醒。</div></div>
+<div class="notice">当前提醒只保存在本机页面中，不会在页面关闭后主动监控市场，也不会发送微信/短信/邮件通知。</div>
+</section>
+
+<section id="backtest" class="page">
+<div class="headrow"><div><h2>历史回测</h2><p class="sub">回测必须基于历史数据和明确交易规则；当前仅展示验证清单。</p></div></div>
+<div class="grid">
+<div class="card metric"><small>策略年化收益</small><strong>—</strong><span class="muted">尚无真实回测</span></div>
+<div class="card metric"><small>最大回撤</small><strong>—</strong><span class="muted">尚无真实回测</span></div>
+<div class="card metric"><small>夏普比率</small><strong>—</strong><span class="muted">尚无真实回测</span></div>
+<div class="card metric"><small>样本外表现</small><strong>—</strong><span class="muted">尚无真实回测</span></div>
+</div>
+<div class="card"><h3>正式回测必须纳入</h3><ul><li>历史成分股与退市股票，避免幸存者偏差</li><li>信号生成时间与下一可交易时点，避免前视偏差</li><li>涨跌停、停牌、T+1、交易费用、滑点与流动性约束</li><li>训练集、验证集、样本外测试与滚动检验</li><li>与沪深300、中证全指等适当基准比较</li></ul></div>
+</section>
+
+<section id="learning" class="page">
+<div class="headrow"><div><h2>策略学习中心</h2><p class="sub">策略先做实验，再通过验证，最后由你批准启用。</p></div></div>
+<div class="card"><h3>策略迭代流程</h3><ol><li>记录每次研判的因子快照、理由与风险。</li><li>跟踪后续表现，区分判断正确、错误和无法归因。</li><li>提出候选参数或规则改动，保留旧版本。</li><li>进行样本外测试和模拟盘验证。</li><li>由你审核后才升级正式策略。</li></ol><div class="bluebox">安全原则：AI不能因为近期几次判断正确，就自动修改正式策略或发出真实交易指令。</div></div>
+</section>
+
+<section id="settings" class="page">
+<div class="headrow"><div><h2>数据与设置</h2><p class="sub">数据保存在当前浏览器本机，不会自动同步到其他设备。</p></div></div>
+<div class="card"><h3>本地数据管理</h3><p class="muted">建议定期导出备份。清理浏览器数据可能导致本机记录丢失。</p><div class="actions"><button class="btn" onclick="exportData()">导出备份 JSON</button><label class="btn secondary" for="importFile" style="cursor:pointer">导入备份 JSON</label><input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)"><button class="btn danger" onclick="resetData()">清空本地数据</button></div></div>
+<div class="card section"><h3>后续正式版接入清单</h3><ul><li>可靠的A股日线/分钟行情及复权数据</li><li>基金净值、ETF行情与基金基础信息</li><li>公告、财务、行业与指数成分数据</li><li>服务端数据库、定时任务和通知渠道</li><li>策略版本管理、审计日志与真实回测引擎</li></ul></div>
+</section>
+</main></div>
+<footer>本工具为个人研究与记录原型，不构成投资建议。投资有风险；所有交易决定由用户自行作出。</footer>
+<script>
+const KEY='my_investment_desk_v01';
+const initial={funds:[],cash:100000,positions:[],trades:[],alerts:[]};
+let db=load();
+function load(){try{return {...initial,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return structuredClone(initial)}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){alert('浏览器未能保存本地数据。请检查浏览器存储权限，并及时导出 JSON 备份。');}render()}
+function money(n){return '¥'+Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function go(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id))}
+document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
+function addFund(){let code=fCode.value.trim(),name=fName.value.trim(),units=+fUnits.value,cost=+fCost.value,nav=+fNav.value;if(!code||!name||!(units>0)||!(cost>0)||!(nav>0)){alert('请完整填写基金信息，数值须大于0。');return}let old=db.funds.find(x=>x.code===code);if(old)Object.assign(old,{name,units,cost,nav});else db.funds.push({code,name,units,cost,nav});['fCode','fName','fUnits','fCost','fNav'].forEach(id=>document.getElementById(id).value='');save()}
+function removeFund(code){if(confirm('确定删除这条基金记录？')){db.funds=db.funds.filter(x=>x.code!==code);save()}}
+function buyStock(){let code=pCode.value.trim(),name=pName.value.trim(),price=+pPrice.value,qty=+pQty.value;if(!code||!name||!(price>0)||!(qty>=100)||qty%100!==0){alert('请填写代码、名称、正数价格，数量须为100股整数倍。');return}let cost=price*qty;if(cost>db.cash){alert('虚拟现金不足。');return}let pos=db.positions.find(x=>x.code===code);if(pos){let total=pos.qty+qty;pos.avg=(pos.avg*pos.qty+cost)/total;pos.qty=total;pos.price=price;pos.name=name}else db.positions.push({code,name,qty,avg:price,price});db.cash-=cost;db.trades.unshift({time:new Date().toLocaleString(),side:'买入',code,name,price,qty,amount:cost});save()}
+function sellStock(code){let pos=db.positions.find(x=>x.code===code);if(!pos)return;let q=+prompt('输入卖出股数（不超过持仓，且为100股整数倍）',String(Math.floor(pos.qty/100)*100));if(!Number.isInteger(q)||q<=0||q>pos.qty||q%100!==0){alert('卖出数量无效。');return}let amount=q*pos.price;pos.qty-=q;db.cash+=amount;db.trades.unshift({time:new Date().toLocaleString(),side:'卖出',code,name:pos.name,price:pos.price,qty:q,amount});if(!pos.qty)db.positions=db.positions.filter(x=>x.code!==code);save()}
+function updatePrice(code){let pos=db.positions.find(x=>x.code===code);if(!pos)return;let v=+prompt('输入最新估值价（手动录入）',String(pos.price));if(!(v>0))return;pos.price=v;save()}
+function addAlert(){let symbol=aSymbol.value.trim(),type=aType.value,value=aValue.value.trim();if(!symbol||!value){alert('请填写标的和条件/备注。');return}db.alerts.unshift({symbol,type,value,created:new Date().toLocaleString()});aSymbol.value='';aValue.value='';save()}
+function delAlert(i){if(Number.isInteger(i)&&i>=0&&i<db.alerts.length){db.alerts.splice(i,1);save()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const code=b.dataset.code;switch(b.dataset.action){case 'remove-fund':removeFund(code);break;case 'update-price':updatePrice(code);break;case 'sell-stock':sellStock(code);break;case 'delete-alert':delAlert(Number(b.dataset.index));break;}});
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='智能投资研判台_本地备份.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.funds)||!Array.isArray(x.positions)||!Array.isArray(x.trades))throw Error();db={...initial,...x};save();alert('导入成功。')}catch(err){alert('文件格式不正确，未导入。')}};r.readAsText(f);e.target.value=''}
+function resetData(){if(confirm('确定清空本机所有基金、模拟盘和提醒记录？此操作不可撤销。')){db=structuredClone(initial);save()}}
+function render(){
+let fv=db.funds.reduce((s,x)=>s+x.units*x.nav,0),fp=db.funds.reduce((s,x)=>s+x.units*(x.nav-x.cost),0),pv=db.positions.reduce((s,x)=>s+x.qty*x.price,0);
+fundValue.textContent=money(fv);fundPnl.textContent=money(fp);fundPnl.className=fp>=0?'positive':'negative';paperCash.textContent=money(db.cash);paperValue.textContent=money(pv);
+fundRows.innerHTML=db.funds.map(x=>`<tr><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${x.units}</td><td>${x.cost.toFixed(4)}</td><td>${x.nav.toFixed(4)}</td><td>${money(x.units*x.nav)}</td><td class="${x.nav>=x.cost?'positive':'negative'}">${money(x.units*(x.nav-x.cost))}</td><td><button class="btn danger" data-action="remove-fund" data-code="${esc(x.code)}">删除</button></td></tr>`).join('');fundEmpty.style.display=db.funds.length?'none':'block';
+paperRows.innerHTML=db.positions.map(x=>`<tr><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${x.qty}</td><td>${x.avg.toFixed(2)}</td><td>${x.price.toFixed(2)}</td><td>${money(x.qty*x.price)}</td><td class="${x.price>=x.avg?'positive':'negative'}">${money((x.price-x.avg)*x.qty)}</td><td><div class="actions"><button class="btn secondary" data-action="update-price" data-code="${esc(x.code)}">更新估值</button><button class="btn danger" data-action="sell-stock" data-code="${esc(x.code)}">模拟卖出</button></div></td></tr>`).join('');paperEmpty.style.display=db.positions.length?'none':'block';
+tradeRows.innerHTML=db.trades.slice(0,30).map(x=>`<tr><td>${esc(x.time)}</td><td>${x.side}</td><td>${esc(x.code)} ${esc(x.name)}</td><td>${x.price.toFixed(2)}</td><td>${x.qty}</td><td>${money(x.amount)}</td></tr>`).join('');tradeEmpty.style.display=db.trades.length?'none':'block';
+alertList.innerHTML=db.alerts.map((x,i)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)"><div><b>${esc(x.symbol)}</b> · ${esc(x.type)}：${esc(x.value)}<div class="muted">${esc(x.created)}</div></div><button class="btn danger" data-action="delete-alert" data-index="${i}">删除</button></div>`).join('');if(!db.alerts.length)alertList.textContent='还没有提醒。';
+recent.innerHTML=db.trades.length?db.trades.slice(0,5).map(x=>`<div style="padding:8px;border-bottom:1px solid var(--line)">${esc(x.time)} · ${x.side} ${esc(x.name)} ${x.qty}股，${money(x.amount)}</div>`).join(''):'暂时没有交易记录。';
+}
+render();
+</script></body></html>
